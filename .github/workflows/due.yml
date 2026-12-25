@@ -3,8 +3,7 @@ name: add released episodes to the feed
 # episode enters by itself after its release time (Monday 20:00, Wednesday 19:00). Never twice, never before the time.
 on:
   schedule:
-    - cron: '11,41 15-22 * * *'
-    - cron: '23 1,4,7,11 * * *'
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: feed, cancel-in-progress: false }
