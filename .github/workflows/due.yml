@@ -1,0 +1,23 @@
+name: add released episodes to the feed
+# 25.12.2026 (Yakir: "תוודא שהכל עובד מקצה לקצה"): episodes were added to the feed by hand from a chat; now every approved
+# episode enters by itself after its release time (Monday 20:00, Wednesday 19:00). Never twice, never before the time.
+on:
+  schedule:
+    - cron: '11,41 15-22 * * *'
+    - cron: '23 1,4,7,11 * * *'
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: feed, cancel-in-progress: false }
+jobs:
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: add what is due
+        env: { KEY: sb_publishable_VlbYeA-oSqVs28QSWXtwJA_VoMt8p6j }
+        run: |
+          out=$(python3 .github/scripts/due.py | tail -1); echo "added: $out"
+          [ -n "$out" ] || exit 0
+          git config user.name "podcast-feed"; git config user.email "podcast-feed@users.noreply.github.com"
+          git add feed.xml episodes; git commit -qm "$out: released"; git push -q origin HEAD:main
